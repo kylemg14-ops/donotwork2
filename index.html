@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>下班打遊戲勒</title>
+<style>
+  * { box-sizing: border-box; }
+  html,body {
+    height: 100%;
+    margin: 0;
+    font-family: "Segoe UI","Noto Sans CJK TC",Arial,sans-serif;
+    background: #ffc0d6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .wrap { text-align: center; }
+
+  h1 { margin-bottom: 20px; color:#3a2130; }
+
+  .btn-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  button {
+    height: 56px;
+    width: 150px;
+    border: none;
+    border-radius: 12px;
+    background: #fff;
+    color: #3a2130;
+    font-size: 1.05rem;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    padding: 0 16px;
+  }
+
+  button.enlarged { background:#ff4d79; color:#fff; }
+  button.shrunk   { background:#ffeaf0; color:#5a3a44; }
+
+  #mediaContainer {
+    margin-top: 10px;
+  }
+
+  #mediaContainer img, #mediaContainer video {
+    width: 400px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="statusH1">黃鈺珊現在要幹嘛?</h1>
+  <div id="mediaContainer"></div>
+  <div class="btn-container">
+    <button id="workBtn">上班</button>
+    <button id="offBtn">下班</button>
+  </div>
+</div>
+
+<script>
+const workBtn = document.getElementById('workBtn');
+const offBtn  = document.getElementById('offBtn');
+const h1      = document.getElementById('statusH1');
+const mediaContainer = document.getElementById('mediaContainer');
+
+const BASE_WIDTH  = 150;
+const BASE_HEIGHT = 56;
+const WIDTH_STEP  = 30;
+const HEIGHT_STEP = 15;
+const MIN_WIDTH   = 80;
+const MIN_HEIGHT  = 40;
+
+let clickCount = 0;
+
+// 媒體列表，可混合 img 與 video
+const mediaList = [
+  { type: 'img', src: 'initial.png', message: '黃鈺珊現在要幹嘛?' },
+  { type: 'img', src: 'happy.png',  message: '我給你屁股 你在選一次!' },
+  { type: 'img', src: 'angry.png',  message: '我要扁人了都' },
+  { type: 'img', src: 'cry.png',    message: '嗚嗚嗚 我要哭了都' },
+  { type: 'img', src: 'sad.png',    message: '我已經哭了' },
+  { type: 'video', src: '7414.mp4', message: '你沒得選!!' }
+];
+
+function showMedia(index) {
+  const media = mediaList[index];
+  h1.textContent = media.message;
+  if(media.type === 'img'){
+    mediaContainer.innerHTML = `<img src="${media.src}" alt="media">`;
+  } else if(media.type === 'video'){
+    mediaContainer.innerHTML = `<video src="${media.src}" autoplay muted loop></video>`;
+  }
+}
+showMedia(0);
+
+function getWidth(el){ return parseFloat(getComputedStyle(el).width); }
+function getHeight(el){ return parseFloat(getComputedStyle(el).height); }
+function setSize(el, w, h){ el.style.width = w + 'px'; el.style.height= h + 'px'; }
+
+workBtn.addEventListener('click', () => {
+  if(clickCount < mediaList.length-1){ 
+    clickCount++;
+    showMedia(clickCount);
+
+    let wWork = getWidth(workBtn)  - WIDTH_STEP;
+    let hWork = getHeight(workBtn) - HEIGHT_STEP;
+    let wOff  = getWidth(offBtn)   + WIDTH_STEP;
+    let hOff  = getHeight(offBtn)  + HEIGHT_STEP;
+
+    if(wWork < MIN_WIDTH) wWork = MIN_WIDTH;
+    if(hWork < MIN_HEIGHT) hWork = MIN_HEIGHT;
+
+    setSize(workBtn, wWork, hWork);
+    setSize(offBtn,  wOff,  hOff);
+
+    workBtn.classList.add('shrunk'); workBtn.classList.remove('enlarged');
+    offBtn.classList.add('enlarged'); offBtn.classList.remove('shrunk');
+  } else {
+    h1.textContent = "還選上班！";
+  }
+});
+
+// 點「下班」 → 播放 happy.mp4 並重置按鈕
+offBtn.addEventListener('click', () => {
+  mediaContainer.innerHTML = `<video src="happy.mp4" autoplay muted loop></video>`;
+  
+  workBtn.style.display = 'none';
+  offBtn.style.display  = 'none';
+
+  h1.textContent = "好耶 下班哩 最愛你了都!";
+  clickCount = 0;
+});
+</script>
+</body>
+</html>
